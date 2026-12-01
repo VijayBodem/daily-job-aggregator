@@ -1,0 +1,29 @@
+{
+  "name": "job-aggregator",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @job-aggregator/api\" \"npm run dev -w @job-aggregator/web\"",
+    "build": "npm run build -w @job-aggregator/shared && npm run build -w @job-aggregator/api && npm run build -w @job-aggregator/web",
+    "typecheck": "npm run typecheck -w @job-aggregator/shared && npm run typecheck -w @job-aggregator/api && npm run typecheck -w @job-aggregator/web",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "dotenv": "^16.4.7",
+    "prisma": "^6.16.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
