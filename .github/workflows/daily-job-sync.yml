@@ -1,0 +1,29 @@
+name: Daily Job Sync
+
+on:
+  schedule:
+    # Runs daily at 08:30 AM IST (03:00 UTC)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake backend API (Render free tier cold start)
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 30 "${{ secrets.API_URL }}/api/health"; then
+              echo "API is awake"
+              exit 0
+            fi
+            echo "Waiting for API wake-up ($i/5)..."
+            sleep 10
+          done
+          exit 1
+
+      - name: Trigger job ingestion sync
+        run: |
+          curl -fsS --max-time 120 -X POST "${{ secrets.API_URL }}/api/jobs/sync" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json"

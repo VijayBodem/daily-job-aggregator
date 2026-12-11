@@ -11,6 +11,14 @@ import type {
 
 const CRON_SECRET_STORAGE_KEY = "job_aggregator_cron_secret";
 
+const API_BASE = import.meta.env.PROD
+  ? (import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "") ?? "")
+  : "";
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 export class UnauthorizedSyncError extends Error {
   constructor(message = "Invalid or missing CRON_SECRET") {
     super(message);
@@ -43,25 +51,25 @@ async function parseErrorMessage(response: Response): Promise<string> {
 }
 
 export async function fetchJobs(): Promise<JobDTO[]> {
-  const res = await fetch("/api/jobs?limit=2000");
+  const res = await fetch(apiUrl("/api/jobs?limit=2000"));
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return (await res.json()) as JobDTO[];
 }
 
 export async function fetchApplications(): Promise<ApplicationDTO[]> {
-  const res = await fetch("/api/applications");
+  const res = await fetch(apiUrl("/api/applications"));
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return (await res.json()) as ApplicationDTO[];
 }
 
 export async function fetchProfile(): Promise<UserProfileDTO | null> {
-  const res = await fetch("/api/profile");
+  const res = await fetch(apiUrl("/api/profile"));
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return (await res.json()) as UserProfileDTO | null;
 }
 
 export async function fetchProviders(): Promise<ApiProviderStatusDTO[]> {
-  const res = await fetch("/api/jobs/providers");
+  const res = await fetch(apiUrl("/api/jobs/providers"));
   if (!res.ok) throw new Error(await parseErrorMessage(res));
   return (await res.json()) as ApiProviderStatusDTO[];
 }
@@ -74,7 +82,7 @@ export async function updateProvider(
     resetUsage?: boolean;
   }
 ): Promise<ApiProviderStatusDTO> {
-  const res = await fetch(`/api/jobs/providers/${provider}`, {
+  const res = await fetch(apiUrl(`/api/jobs/providers/${provider}`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
@@ -91,7 +99,7 @@ export async function syncJobs(
     includeJooble?: boolean;
   }
 ): Promise<IngestSummary> {
-  const res = await fetch("/api/jobs/sync", {
+  const res = await fetch(apiUrl("/api/jobs/sync"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -114,7 +122,7 @@ export async function recordApplication(
   job: Pick<JobDTO, "id" | "description">,
   status: ApplicationStatus = "APPLIED"
 ): Promise<ApplicationDTO> {
-  const res = await fetch("/api/applications", {
+  const res = await fetch(apiUrl("/api/applications"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -139,7 +147,7 @@ export async function updateApplication(
     referralContact?: string | null;
   }
 ): Promise<ApplicationDTO> {
-  const res = await fetch(`/api/applications/${id}`, {
+  const res = await fetch(apiUrl(`/api/applications/${id}`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
@@ -156,7 +164,7 @@ export async function saveProfile(payload: {
   skills: string[];
   preferredLocations: string[];
 }): Promise<ProfileUpdateResponse> {
-  const res = await fetch("/api/profile", {
+  const res = await fetch(apiUrl("/api/profile"), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

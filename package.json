@@ -9,9 +9,13 @@
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @job-aggregator/api\" \"npm run dev -w @job-aggregator/web\"",
     "build": "npm run build -w @job-aggregator/shared && npm run build -w @job-aggregator/api && npm run build -w @job-aggregator/web",
+    "build:api": "npm run db:generate && npm run build -w @job-aggregator/shared && npm run build -w @job-aggregator/api",
+    "build:web": "npm run build -w @job-aggregator/shared && npm run build -w @job-aggregator/web",
+    "start:api": "npm run start -w @job-aggregator/api",
     "typecheck": "npm run typecheck -w @job-aggregator/shared && npm run typecheck -w @job-aggregator/api && npm run typecheck -w @job-aggregator/web",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio"
